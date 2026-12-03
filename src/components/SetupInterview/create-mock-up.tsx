@@ -14,10 +14,12 @@ import {
 import { AllselectedItemsState, Category } from "@/types";
 import { CategoryPickerGroup } from "./categoryPickerGroup";
 import { DetailsTabContent } from "./detailsTabContent";
+import { SetupProgress } from "./setup-progress";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const CreateMockup = () => {
+  const setupSteps = ["Technologies", "Role & Experience", "Review"] as const;
   const tabOrder = ["TechStack", "Role", "Details"];
   const [activeTab, setActiveTab] = useState<string>("TechStack");
 
@@ -58,10 +60,12 @@ export const CreateMockup = () => {
             <ArrowLeft className="w-4 h-4" />
             Go to Dashboard
           </Link>
-          <span className="text-sm text-gray-600">
-            Step {tabOrder.indexOf(activeTab) + 1} of {tabOrder.length}
-          </span>
         </div>
+
+        <SetupProgress
+          steps={setupSteps}
+          currentStep={tabOrder.indexOf(activeTab)}
+        />
 
         <Card className="border">
           <CardHeader className="pb-3">

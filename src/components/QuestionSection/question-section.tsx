@@ -1,5 +1,5 @@
 import { RotateCcw } from "lucide-react";
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState, useContext, useRef } from "react";
 import useSpeechToText from "react-hook-speech-to-text";
 import { QuestionSectionFooter } from "./question-section-footer";
 import { questionSchema } from "@/types";
@@ -34,30 +34,38 @@ export const QuestionSection = ({
 
   const { isMicAllowed, setMicAllowed } = useContext(MediaPermissionsContext);
   const [userAnswer, setUserAnswer] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const recognitionStarted = useRef(false);
 
   useEffect(() => {
     setResults([]);
   }, [question?.question, setResults]);
 
   useEffect(() => {
-    if (isMicAllowed) {
-      const timer = setTimeout(() => {
-        startSpeechToText();
-      }, 500);
-      return () => clearTimeout(timer);
-    } else {
-      stopSpeechToText();
+    if (!isMicAllowed) {
+      if (recognitionStarted.current) {
+        recognitionStarted.current = false;
+        stopSpeechToText();
+      }
+      return;
     }
-  }, [isMicAllowed, startSpeechToText, stopSpeechToText]);
 
-  useEffect(() => {
-    if (isMicAllowed) {
-      const timer = setTimeout(() => {
-        startSpeechToText();
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [isMicAllowed, startSpeechToText]);
+    const timer = setTimeout(() => {
+      if (recognitionStarted.current) return;
+
+      recognitionStarted.current = true;
+      Promise.resolve(startSpeechToText()).catch((error: unknown) => {
+        const errorName =
+          error instanceof Error ? error.name : "UnknownSpeechError";
+        if (errorName !== "InvalidStateError") {
+          recognitionStarted.current = false;
+          console.warn("Could not start speech recognition:", error);
+        }
+      });
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [isMicAllowed, startSpeechToText, stopSpeechToText]);
 
   useEffect(() => {
     if (error) {
@@ -110,7 +118,8 @@ export const QuestionSection = ({
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900">Your Answer</h3>
             <button
-              className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+              disabled={isSubmitting}
+              className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
               onClick={recordNewAnswer}
             >
               <RotateCcw size={14} />
@@ -194,6 +203,8 @@ export const QuestionSection = ({
         currentQuestion={currentQuestion}
         setUserAnswer={setUserAnswer}
         setInterview={setInterview}
+        isSubmitting={isSubmitting}
+        setIsSubmitting={setIsSubmitting}
       />
     </div>
   );

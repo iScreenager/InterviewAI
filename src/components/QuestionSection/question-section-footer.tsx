@@ -3,7 +3,7 @@ import { Button } from "../ui/button";
 import { questionSchema } from "@/types";
 import { toast } from "sonner";
 
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { AuthContext } from "@/context/auth-context";
 import { useNavigate, useParams } from "react-router-dom";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
@@ -21,6 +21,8 @@ interface QuestionSectionFooterProps {
   setUserAnswer: (val: string) => void;
   totalQuestions: number;
   setInterview: React.Dispatch<React.SetStateAction<unknown>>;
+  isSubmitting: boolean;
+  setIsSubmitting: (isSubmitting: boolean) => void;
 }
 
 export const QuestionSectionFooter = ({
@@ -30,17 +32,17 @@ export const QuestionSectionFooter = ({
   currentQuestion,
   setUserAnswer,
   setInterview,
+  isSubmitting,
+  setIsSubmitting,
 }: QuestionSectionFooterProps) => {
   const { user } = useContext(AuthContext);
   const { setCamAllowed, setMicAllowed } = useContext(MediaPermissionsContext);
   const { interviewId } = useParams();
   const { goToNextQuestion } = useInterview();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-
-  async function submitAndEndInterview() {
-    if (loading) return;
-    setLoading(true);
+  async function submitAndEndInterview(alreadySubmitting = false) {
+    if (isSubmitting && !alreadySubmitting) return;
+    if (!alreadySubmitting) setIsSubmitting(true);
     try {
       if (user?.uid && interviewId) {
         await generateAndStoreOverallFeedback(user.uid, interviewId);
@@ -51,16 +53,16 @@ export const QuestionSectionFooter = ({
         console.warn("User ID or Interview ID is missing");
       }
     } finally {
-      setLoading(false);
+      if (!alreadySubmitting) setIsSubmitting(false);
     }
   }
 
   const handleSkip = async () => {
-    if (loading) return;
-    setLoading(true);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     if (!user?.uid || !interviewId) {
       navigate("/generate", { replace: true });
-      setLoading(false);
+      setIsSubmitting(false);
       return;
     }
 
@@ -101,7 +103,7 @@ export const QuestionSectionFooter = ({
       setUserAnswer("");
 
       if (currentQuestion + 1 >= totalQuestions) {
-        await submitAndEndInterview();
+        await submitAndEndInterview(true);
       } else {
         goToNextQuestion();
       }
@@ -109,12 +111,12 @@ export const QuestionSectionFooter = ({
       console.error("Error skipping question:", error);
       toast.error("Failed to skip question, try again!");
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
   const onSubmit = async () => {
-    if (loading) return;
+    if (isSubmitting) return;
     if (!userAnswer) {
       toast.error("Please Answer", {
         description: "Please provide an answer",
@@ -134,7 +136,7 @@ export const QuestionSectionFooter = ({
       return;
     }
 
-    setLoading(true);
+    setIsSubmitting(true);
     try {
       const aiResult = await generateResult(
         question.question,
@@ -178,16 +180,21 @@ export const QuestionSectionFooter = ({
         setUserAnswer("");
 
         if (currentQuestion + 1 >= totalQuestions) {
-          await submitAndEndInterview();
+          await submitAndEndInterview(true);
         } else {
           goToNextQuestion();
         }
       }
     } catch (error) {
       console.error("Error submitting answer:", error);
-      toast.error("Submission failed, try again!");
+      toast.error("Feedback generation failed", {
+        description:
+          error instanceof Error
+            ? error.message
+            : "Please try submitting your answer again.",
+      });
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -197,8 +204,8 @@ export const QuestionSectionFooter = ({
         <Button
           variant="outline"
           className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 hover:border-red-300"
-          onClick={submitAndEndInterview}
-          disabled={loading}
+          onClick={() => submitAndEndInterview()}
+          disabled={isSubmitting}
         >
           End Interview
         </Button>
@@ -208,7 +215,7 @@ export const QuestionSectionFooter = ({
             variant="outline"
             className="px-6 py-2.5 border-gray-300 hover:bg-gray-50"
             onClick={handleSkip}
-            disabled={loading}
+            disabled={isSubmitting}
           >
             <SkipForwardIcon size={16} className="mr-2" />
             Skip Question
@@ -217,10 +224,10 @@ export const QuestionSectionFooter = ({
             className="px-8 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={onSubmit}
             disabled={
-              loading || !userAnswer.trim() || userAnswer.trim().length < 30
+              isSubmitting || !userAnswer.trim() || userAnswer.trim().length < 30
             }
           >
-            {loading ? (
+            {isSubmitting ? (
               <>
                 <svg
                   className="animate-spin h-4 w-4 mr-2"

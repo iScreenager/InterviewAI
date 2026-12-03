@@ -39,21 +39,21 @@ export const Hero = () => {
               tips to boost your confidence and land your dream job.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-6">
+            <div className="flex flex-col items-stretch sm:flex-row sm:items-center sm:justify-center lg:justify-start gap-3 sm:gap-4">
               {user ? (
                 <>
-                  <Link to="/dashboard">
-                    <Button className="group px-8 py-4 text-white font-semibold text-lg rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-1">
+                  <Link to="/dashboard" className="w-full sm:w-auto">
+                    <Button className="group w-full sm:w-auto px-8 py-4 text-white font-semibold text-lg rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-1">
                       <span className="flex items-center">
                         Go to Dashboard
                         <FaArrowRight className="ml-2 group-hover:translate-x-1 transition-transform duration-200" />
                       </span>
                     </Button>
                   </Link>
-                  <Link to="/create">
+                  <Link to="/create" className="w-full sm:w-auto">
                     <Button
                       variant="outline"
-                      className="group px-8 py-4 text-lg rounded-xl border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-blue-500 hover:text-blue-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-1"
+                      className="group w-full sm:w-auto px-8 py-4 text-lg rounded-xl border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-blue-500 hover:text-blue-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-1"
                     >
                       <span className="flex items-center">
                         Start New Interview
@@ -64,15 +64,15 @@ export const Hero = () => {
                 </>
               ) : (
                 <>
-                  <Link to="/signin">
-                    <Button className="group px-8 py-4 text-white font-semibold text-lg rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-1">
+                  <Link to="/signin" className="w-full sm:w-auto">
+                    <Button className="group w-full sm:w-auto px-8 py-4 text-white font-semibold text-lg rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-1">
                       <span className="flex items-center">
                         Start Free Interview
                         <FaArrowRight className="ml-2 group-hover:translate-x-1 transition-transform duration-200" />
                       </span>
                     </Button>
                   </Link>
-                  <Link to="#guide">
+                  <Link to="#guide" className="w-full sm:w-auto">
                     <Button
                       onClick={() => {
                         const element = document.getElementById("guide");
@@ -85,7 +85,7 @@ export const Hero = () => {
                         }
                       }}
                       variant="outline"
-                      className="group px-8 py-4 text-lg rounded-xl border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-blue-500 hover:text-blue-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-1"
+                      className="group w-full sm:w-auto px-8 py-4 text-lg rounded-xl border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-blue-500 hover:text-blue-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-1"
                     >
                       <span className="flex items-center">
                         See How It Works

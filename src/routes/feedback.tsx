@@ -16,26 +16,26 @@ import {
 
 import { db } from "@/config/firebase.config";
 import { Interview } from "@/types";
-import { cn } from "@/lib/utils";
 import {
   AlertTriangle,
   Award,
   CheckCircle,
-  CircleCheck,
-  ThumbsDown,
   ThumbsUp,
   Home,
+  ChevronDown,
+  Sparkles,
+  Target,
 } from "lucide-react";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { LoaderPage } from "./loader-page";
 import { AuthContext } from "@/context/auth-context";
+import { MarkdownContent } from "@/components/markdown-content";
 
 const Feedback = () => {
   const { interviewId } = useParams<{ interviewId: string }>();
   const [interview, setInterview] = useState<Interview | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [activeFeed, setActiveFeed] = useState("");
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
 
@@ -105,7 +105,7 @@ const Feedback = () => {
   if (isLoading) return <LoaderPage className="w-full h-[70vh]" />;
 
   return (
-    <div className="flex flex-col w-full gap-8 py-6 px-4 sm:px-8 max-w-7xl mx-auto">
+    <div className="flex flex-col w-full gap-8 py-6 px-4 sm:px-8 max-w-6xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div className="text-center sm:text-left mb-4 sm:mb-0">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -129,100 +129,110 @@ const Feedback = () => {
       </div>
 
       {interview?.overallFeedback && (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <Card className="bg-white border rounded-xl p-6 flex flex-col items-center shadow-md h-full">
-            <h6 className="text-sm font-medium text-gray-600 mb-2">
-              Overall Score
-            </h6>
-            <div className="w-[120px] h-[120px] mb-4">
-              <CircularProgressbar
-                value={percentage}
-                text={`${interview.overallFeedback.overallScore}`}
-                styles={buildStyles({
-                  pathColor:
-                    percentage >= 80
-                      ? "#10B981"
-                      : percentage >= 60
-                      ? "#F59E0B"
-                      : "#EF4444",
-                  textColor: "#0E1729",
-                  trailColor: "#EAEFF5",
-                  textSize: "20px",
-                  pathTransitionDuration: 0.5,
-                })}
-              />
-            </div>
-            <div className="text-center">
-              <div
-                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium mb-3 ${
-                  percentage >= 80
-                    ? "bg-green-100 text-green-800"
-                    : percentage >= 60
-                    ? "bg-yellow-100 text-yellow-800"
-                    : "bg-red-100 text-red-800"
-                }`}
-              >
-                {percentage >= 80
-                  ? "Excellent"
-                  : percentage >= 60
-                  ? "Good"
-                  : "Needs Improvement"}
+        <div className="space-y-4">
+          <Card className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
+            <div className="flex flex-col items-center gap-6 sm:flex-row">
+              <div className="w-32 shrink-0 rounded-full bg-blue-50 p-2 ring-1 ring-blue-100">
+                <CircularProgressbar
+                  value={percentage}
+                  text={`${interview.overallFeedback.overallScore}%`}
+                  styles={buildStyles({
+                    pathColor: percentage >= 80 ? "#059669" : percentage >= 60 ? "#D97706" : "#E11D48",
+                    textColor: "#111827",
+                    trailColor: "#DBEAFE",
+                    textSize: "18px",
+                    pathTransitionDuration: 0.5,
+                  })}
+                />
               </div>
-              <p className="text-gray-700 text-sm break-words">
-                {interview.overallFeedback.summary}
-              </p>
+
+              <div className="flex-1 text-center sm:text-left">
+                <div className="mb-2 flex items-center justify-center gap-2 text-sm font-medium text-blue-700 sm:justify-start">
+                  <Sparkles className="h-4 w-4" />
+                  Overall performance
+                </div>
+                <div className="mb-3 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                  <h2 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
+                    {percentage >= 80 ? "Strong performance" : percentage >= 60 ? "Good foundation" : "Room to grow"}
+                  </h2>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${percentage >= 80 ? "bg-emerald-50 text-emerald-700" : percentage >= 60 ? "bg-amber-50 text-amber-700" : "bg-rose-50 text-rose-700"}`}>
+                    {percentage >= 80 ? "Excellent" : percentage >= 60 ? "Good" : "Keep practicing"}
+                  </span>
+                </div>
+                <p className="max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">
+                  {interview.overallFeedback.summary}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 text-xs text-gray-500 sm:justify-start">
+                  <span>{interview.position}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{interview.techStack}</span>
+                </div>
+              </div>
             </div>
           </Card>
 
-          <Card className="bg-white border rounded-xl shadow-md p-6 flex flex-col h-full">
-            <CardTitle className="flex items-center font-semibold text-lg mb-2">
-              <ThumbsUp className="mr-2 text-green-500" />
-              Strengths
-            </CardTitle>
-            <CardDescription className="space-y-2 text-gray-700 text-sm flex-1">
-              {interview.overallFeedback.strengths?.length ? (
-                interview.overallFeedback.strengths.map((strength, idx) => (
-                  <div key={idx} className="flex gap-2 items-start">
-                    <CheckCircle className="text-green-500 mt-[2px]" />
-                    <span>{strength}</span>
-                  </div>
-                ))
-              ) : (
-                <li>No strengths provided.</li>
-              )}
-            </CardDescription>
-          </Card>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Card className="rounded-xl border border-emerald-100 bg-white p-5 shadow-sm sm:p-6">
+              <CardTitle className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900">
+                <span className="rounded-lg bg-emerald-50 p-2 text-emerald-700">
+                  <ThumbsUp className="h-4 w-4" />
+                </span>
+                What went well
+              </CardTitle>
+              <CardDescription className="space-y-3 text-sm text-gray-700">
+                {interview.overallFeedback.strengths?.length ? (
+                  interview.overallFeedback.strengths.map((strength, idx) => (
+                    <div key={idx} className="flex items-start gap-2.5">
+                      <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      <span>{strength}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p>No strengths provided.</p>
+                )}
+              </CardDescription>
+            </Card>
 
-          <Card className="bg-white border rounded-xl shadow-md p-6 flex flex-col h-full">
-            <CardTitle className="flex items-center font-semibold text-lg mb-2">
-              <ThumbsDown className="mr-2 text-orange-400" />
-              Areas to Improve
-            </CardTitle>
-            <CardDescription className="space-y-2 text-gray-700 text-sm flex-1">
-              {interview.overallFeedback.improvements?.length ? (
-                interview.overallFeedback.improvements.map((improve, idx) => (
-                  <div key={idx} className="flex gap-2 items-start">
-                    <AlertTriangle className="text-orange-400 mt-[2px]" />
-                    <span>{improve}</span>
-                  </div>
-                ))
-              ) : (
-                <li>No improvement areas provided.</li>
-              )}
-            </CardDescription>
-          </Card>
+            <Card className="rounded-xl border border-amber-100 bg-white p-5 shadow-sm sm:p-6">
+              <CardTitle className="mb-4 flex items-center gap-2 text-base font-semibold text-gray-900">
+                <span className="rounded-lg bg-amber-50 p-2 text-amber-700">
+                  <Target className="h-4 w-4" />
+                </span>
+                Focus for next time
+              </CardTitle>
+              <CardDescription className="space-y-3 text-sm text-gray-700">
+                {interview.overallFeedback.improvements?.length ? (
+                  interview.overallFeedback.improvements.map((improve, idx) => (
+                    <div key={idx} className="flex items-start gap-2.5">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                      <span>{improve}</span>
+                    </div>
+                  ))
+                ) : (
+                  <p>No improvement areas provided.</p>
+                )}
+              </CardDescription>
+            </Card>
+          </div>
         </div>
       )}
 
 
-      <div className="mb-8">
-        <div className="text-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            Question Analysis
-          </h2>
-          <p className="text-gray-600">
-            Detailed feedback for each question you answered
-          </p>
+      <section>
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div className="mb-1 flex items-center gap-2">
+              <h2 className="text-xl font-bold text-gray-900">
+                Question breakdown
+              </h2>
+              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
+                {interview?.questions.length ?? 0} questions
+              </span>
+            </div>
+            <p className="text-sm text-gray-600">
+              See what worked in each answer and where to focus next.
+            </p>
+          </div>
         </div>
 
         {interview && (
@@ -231,100 +241,63 @@ const Feedback = () => {
               <AccordionItem
                 key={index}
                 value={feed.question}
-                className="border rounded-xl overflow-hidden shadow transition duration-300 ease-in-out"
+                className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
               >
                 <AccordionTrigger
-                  onClick={() => setActiveFeed(feed.question)}
-                  className={cn(
-                    "no-underline hover:no-underline",
-                    "flex flex-wrap sm:flex-nowrap items-center justify-between px-5 py-4 bg-gradient-to-r from-white to-gray-50",
-                    "hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-100 transition-all",
-                    activeFeed === feed.question
-                      ? "bg-gradient-to-r from-purple-100 to-blue-100"
-                      : ""
-                  )}
+                  className="px-5 py-4 text-left hover:bg-blue-50/40"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4 flex-1 min-w-0">
-                    <div className="flex items-center gap-2 justify-between">
-                      <span className="text-gray-900 font-semibold text-sm sm:text-base whitespace-nowrap">
-                        Question {index + 1}
-                      </span>
-
-                      <span className="text-green-600 font-semibold sm:hidden flex items-center gap-1 text-sm no-underline">
-                        <Award className="w-4 h-4" />
-                        {feed.rating}%
-                      </span>
-                    </div>
-                    <span className="hidden sm:inline text-gray-600 text-sm sm:text-base break-words flex-1 md:block">
+                  <div className="flex flex-1 min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 whitespace-nowrap">
+                      Question {index + 1}
+                    </span>
+                    <span className="text-sm font-medium text-gray-900 line-clamp-2">
                       {feed.question}
                     </span>
                   </div>
 
-                  <span className="hidden sm:flex items-center gap-1 text-green-600 font-semibold min-w-[60px] justify-end mt-2 sm:mt-0">
-                    <Award className="w-4 h-4 flex-shrink-0" />
+                  <span className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${feed.rating >= 80 ? "bg-emerald-50 text-emerald-700" : feed.rating >= 60 ? "bg-amber-50 text-amber-700" : "bg-rose-50 text-rose-700"}`}>
+                    <Award className="w-3.5 h-3.5" />
                     {feed.rating}%
                   </span>
                 </AccordionTrigger>
 
-                <AccordionContent className="bg-white px-5 py-6 space-y-4 transition-all duration-300 ease-in-out">
-                  <Card className="p-4 bg-gray-50 border-l-4 border-gray-400 rounded-lg shadow mb-4 block md:hidden">
-                    <CardTitle className="flex items-center text-sm sm:text-base mb-1">
-                      <CircleCheck className="mr-2 text-gray-600" />
-                      Question
-                    </CardTitle>
-                    <CardDescription className="text-gray-700 text-sm leading-relaxed">
-                      {feed.question}
-                    </CardDescription>
-                  </Card>
+                <AccordionContent className="border-t px-5 py-5">
+                  <div className="space-y-5">
+                    <div className="rounded-lg bg-gray-50 p-4">
+                      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        Your answer
+                      </h3>
+                      <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">
+                        {feed.userAnswer || "No answer provided"}
+                      </p>
+                    </div>
 
+                    <div className="rounded-lg border border-indigo-100 bg-gradient-to-br from-indigo-50 to-blue-50 p-4">
+                      <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-indigo-950">
+                        <Sparkles className="h-4 w-4 text-indigo-600" />
+                        Feedback
+                      </h3>
+                      <p className="whitespace-pre-wrap text-sm leading-6 text-gray-700">
+                        {feed.feedback || "No feedback available."}
+                      </p>
+                    </div>
 
-                  <Card className="p-4 bg-gray-50 border-l-4 border-gray-400 rounded-lg shadow">
-                    <CardTitle className="flex items-center text-sm sm:text-base mb-1">
-                      <CircleCheck className="mr-2 text-gray-600" />
-                      Question
-                    </CardTitle>
-                    <CardDescription className="text-gray-700 text-sm leading-relaxed">
-                      {feed.question}
-                    </CardDescription>
-                  </Card>
-
-                  <Card className="p-4 bg-green-50 border-l-4 border-green-500 rounded-lg shadow">
-                    <CardTitle className="flex items-center text-sm sm:text-base mb-1">
-                      <CircleCheck className="mr-2 text-green-600" />
-                      Expected Answer
-                    </CardTitle>
-                    <CardDescription className="text-gray-700 text-sm leading-relaxed">
-                      {feed.answer}
-                    </CardDescription>
-                  </Card>
-
-
-                  <Card className="p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg shadow">
-                    <CardTitle className="flex items-center text-sm sm:text-base mb-1">
-                      <CircleCheck className="mr-2 text-blue-600" />
-                      Your Answer
-                    </CardTitle>
-                    <CardDescription className="text-gray-700 text-sm leading-relaxed">
-                      {feed.userAnswer || "No answer provided"}
-                    </CardDescription>
-                  </Card>
-
-           
-                  <Card className="p-4 bg-orange-50 border-l-4 border-orange-500 rounded-lg shadow">
-                    <CardTitle className="flex items-center text-sm sm:text-base mb-1">
-                      <CircleCheck className="mr-2 text-orange-600" />
-                      Feedback
-                    </CardTitle>
-                    <CardDescription className="text-gray-700 text-sm leading-relaxed">
-                      {feed.feedback}
-                    </CardDescription>
-                  </Card>
+                    <details className="group overflow-hidden rounded-lg border border-blue-100 bg-white open:border-blue-200">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-blue-50/50 px-4 py-3 text-sm font-medium text-blue-900 transition-colors hover:bg-blue-50 [&::-webkit-details-marker]:hidden">
+                        <span>Suggested answer</span>
+                        <ChevronDown className="h-4 w-4 text-gray-500 transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div className="border-t border-gray-100 px-4 py-4 sm:px-5">
+                        <MarkdownContent content={feed.answer} />
+                      </div>
+                    </details>
+                  </div>
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
         )}
-      </div>
+      </section>
     </div>
   );
 };

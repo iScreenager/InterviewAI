@@ -1,6 +1,7 @@
 import { chatSession } from "@/scripts";
 import { AllselectedItemsState } from "@/types";
 import { cleanAiResponse } from "./cleanAiResponse";
+import { isRetryableGeminiError } from "./gemini-errors";
 
 export const generateAiResponse = async ({
   techStacks,
@@ -32,7 +33,23 @@ The questions should assess:
 Return only the JSON array. Do not include any explanations, markdown, or extra formatting.
 `;
 
-  const aiResult = await chatSession.sendMessage(prompt);
-  const cleanedResponse = cleanAiResponse(await aiResult.response.text());
-  return cleanedResponse;
+  const maxRetries = 2;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    try {
+      const aiResult = await chatSession.sendMessage(prompt);
+      const cleanedResponse = cleanAiResponse(await aiResult.response.text());
+      if (!Array.isArray(cleanedResponse) || cleanedResponse.length === 0) {
+        throw new Error("Gemini returned an empty question list.");
+      }
+      return cleanedResponse;
+    } catch (error) {
+      if (!isRetryableGeminiError(error) || attempt === maxRetries) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
+    }
+  }
+
+  throw new Error("Unable to generate interview questions after retrying.");
 };

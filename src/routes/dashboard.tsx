@@ -8,7 +8,14 @@ import { db } from "@/config/firebase.config";
 import { AuthContext } from "@/context/auth-context";
 import { Interview } from "@/types";
 import { collection, deleteDoc, doc, getDocs } from "firebase/firestore";
-import { Plus, Home } from "lucide-react";
+import {
+  Plus,
+  Home,
+  ClipboardList,
+  CircleCheck,
+  CalendarDays,
+  ChartNoAxesColumnIncreasing,
+} from "lucide-react";
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -111,18 +118,26 @@ const Dashboard = () => {
     {
       title: "Total Interviews",
       value: interviews.length,
+      icon: ClipboardList,
+      iconClass: "bg-blue-50 text-blue-700",
     },
     {
       title: "Completed",
       value: completedInterviews,
+      icon: CircleCheck,
+      iconClass: "bg-emerald-50 text-emerald-700",
     },
     {
       title: "This Month",
       value: thisMonthInterviews,
+      icon: CalendarDays,
+      iconClass: "bg-violet-50 text-violet-700",
     },
     {
-      title: "Avg Performance",
+      title: "Average Score",
       value: `${averageScore}%`,
+      icon: ChartNoAxesColumnIncreasing,
+      iconClass: "bg-amber-50 text-amber-700",
     },
   ];
 
@@ -154,49 +169,47 @@ const Dashboard = () => {
           </Link>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
-          <Card
-            key={index}
-            className="relative bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-xl hover:border-gray-300 transition-all duration-300 group overflow-hidden"
-          >
-
-            <div className="absolute inset-0 bg-gradient-to-br from-transparent to-gray-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
-            <div className="relative z-10">
-              <div className="flex items-center justify-between mb-4">
-                <div className="text-sm font-medium text-gray-600">
-                  {stat.title}
-                </div>
-               
-              </div>
-
-              <div className="space-y-1">
-                <div className="text-3xl font-bold text-gray-900 group-hover:text-gray-700 transition-colors duration-300">
-                  {stat.value}
-                </div>
-              </div>
-
-  
-              {stat.title === "Avg Performance" && averageScore > 0 && (
-                <div className="mt-4">
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full transition-all duration-500 ${
-                        averageScore >= 80
-                          ? "bg-gradient-to-r from-green-500 to-green-600"
-                          : averageScore >= 60
-                          ? "bg-gradient-to-r from-yellow-500 to-yellow-600"
-                          : "bg-gradient-to-r from-red-500 to-red-600"
-                      }`}
-                      style={{ width: `${averageScore}%` }}
-                    ></div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Card
+              key={stat.title}
+              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+            >
+              <div className="flex items-start gap-4">
+                <span className={`rounded-lg p-2.5 ${stat.iconClass}`}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium text-gray-600">
+                    {stat.title}
                   </div>
+                  <div className="mt-1 text-3xl font-semibold tracking-tight text-gray-900">
+                    {stat.value}
+                  </div>
+                  {stat.title === "Average Score" && averageScore > 0 && (
+                    <div
+                      className="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-100"
+                      aria-label={`Average score: ${averageScore}%`}
+                    >
+                      <div
+                        className={`h-full rounded-full transition-all ${
+                          averageScore >= 80
+                            ? "bg-emerald-500"
+                            : averageScore >= 60
+                              ? "bg-amber-500"
+                              : "bg-rose-500"
+                        }`}
+                        style={{ width: `${Math.min(averageScore, 100)}%` }}
+                      />
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </Card>
-        ))}
+              </div>
+            </Card>
+          );
+        })}
       </div>
       <div>
         <h2 className="text-2xl font-bold text-gray-900 mb-2">

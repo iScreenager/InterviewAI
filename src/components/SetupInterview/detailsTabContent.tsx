@@ -9,6 +9,7 @@ import { AuthContext } from "@/context/auth-context";
 import { generateAiResponse } from "@/utils/generateAiResponse";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
+import { getGeminiErrorMessage } from "@/utils/gemini-errors";
 
 interface DetailsTabContentProps {
   allselectedItems: AllselectedItemsState;
@@ -81,8 +82,8 @@ export const DetailsTabContent = ({
       navigate(`/interview/${interviewID}`);
     } catch (error) {
       console.error("Interview generation error:", error);
-      toast.error("Error....", {
-        description: "Something went wrong. Please try again later",
+      toast.error("Couldn't create interview", {
+        description: getGeminiErrorMessage(error),
       });
     } finally {
       setIsLoading(false);

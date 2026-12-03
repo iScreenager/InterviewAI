@@ -11,6 +11,7 @@ import { QuestionSection } from "@/components/QuestionSection/question-section";
 import { useInterview } from "@/context/interview-context";
 import { MediaPermissionsContext } from "@/context/media-permissions-context";
 import Webcam from "react-webcam";
+import { SetupProgress } from "@/components/SetupInterview/setup-progress";
 
 export const PracticeInterviewPage = () => {
   const { interviewId } = useParams<{
@@ -215,65 +216,35 @@ export const PracticeInterviewPage = () => {
                   </div>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex gap-1.5">
-                    {interview?.questions?.map((q, i) => {
-                      const isCurrent = i === currentQuestionIndex;
-                      const isCompleted = q.userAnswer && !q.skiped;
-                      const isSkipped = q.skiped;
-
-                      let color = "bg-gray-300";
-                      let borderColor = "border-gray-300";
-
-                      if (isCompleted) {
-                        color = "bg-green-500";
-                        borderColor = "border-green-500";
-                      } else if (isSkipped) {
-                        color = "bg-yellow-500";
-                        borderColor = "border-yellow-500";
-                      } else if (isCurrent) {
-                        color = "bg-blue-100";
-                        borderColor = "border-blue-400";
-                      }
-
-                      return (
-                        <div
-                          key={i}
-                          className={`h-3 flex-1 rounded-full border-2 transition-all duration-300 ${color} ${borderColor}`}
-                          title={`Question ${i + 1}${
-                            isCurrent
-                              ? " (Current)"
-                              : isCompleted
-                              ? " (Answered)"
-                              : isSkipped
-                              ? " (Skipped)"
-                              : " (Not Started)"
-                          }`}
-                        />
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs text-gray-600">
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                        <span>Answered</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                        <span>Skipped</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 bg-blue-100 border border-blue-400 rounded-full"></div>
-                        <span>Current</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <div className="w-2 h-2 bg-gray-300 rounded-full"></div>
-                      <span>Pending</span>
-                    </div>
-                  </div>
+                <SetupProgress
+                  label="Question progress"
+                  steps={(interview?.questions ?? []).map((_, index) => `Question ${index + 1}`)}
+                  currentStep={currentQuestionIndex}
+                  completedSteps={(interview?.questions ?? []).flatMap((question, index) =>
+                    question.userAnswer && !question.skiped ? [index] : []
+                  )}
+                  skippedSteps={(interview?.questions ?? []).flatMap((question, index) =>
+                    question.skiped ? [index] : []
+                  )}
+                  showLabels={false}
+                />
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-gray-600">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-green-600" />
+                    Answered
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    Skipped
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-blue-600" />
+                    Current
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full border border-gray-300 bg-white" />
+                    Upcoming
+                  </span>
                 </div>
               </div>
             </div>
