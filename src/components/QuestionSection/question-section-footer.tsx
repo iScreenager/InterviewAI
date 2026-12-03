@@ -13,6 +13,7 @@ import { db } from "@/config/firebase.config";
 import { generateAndStoreOverallFeedback } from "@/utils/generateOverallFeedback";
 import { useInterview } from "@/context/interview-context";
 import { MediaPermissionsContext } from "@/context/media-permissions-context";
+import { getAiErrorMessage } from "@/utils/ai-errors";
 
 interface QuestionSectionFooterProps {
   userAnswer: string;
@@ -188,10 +189,7 @@ export const QuestionSectionFooter = ({
     } catch (error) {
       console.error("Error submitting answer:", error);
       toast.error("Feedback generation failed", {
-        description:
-          error instanceof Error
-            ? error.message
-            : "Please try submitting your answer again.",
+        description: getAiErrorMessage(error),
       });
     } finally {
       setIsSubmitting(false);

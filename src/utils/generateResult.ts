@@ -1,5 +1,6 @@
 import { chatSession } from "@/scripts";
 import { cleanAiResponse } from "./cleanAiResponse";
+import { isRetryableAiError } from "./ai-errors";
 
 interface AIResponse {
   ratings: number;
@@ -45,16 +46,7 @@ export const generateResult = async (
 
       return parsedResult as AIResponse;
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      const status = message.match(/\[(\d{3})\s*\]/)?.[1];
-      const isTemporaryFailure =
-        status === "429" ||
-        status === "500" ||
-        status === "502" ||
-        status === "503" ||
-        status === "504";
-
-      if (!isTemporaryFailure || attempt === maxRetries) {
+      if (!isRetryableAiError(error) || attempt === maxRetries) {
         throw error;
       }
 

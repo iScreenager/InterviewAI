@@ -1,7 +1,7 @@
 import { chatSession } from "@/scripts";
 import { AllselectedItemsState } from "@/types";
 import { cleanAiResponse } from "./cleanAiResponse";
-import { isRetryableGeminiError } from "./gemini-errors";
+import { isRetryableAiError } from "./ai-errors";
 
 export const generateAiResponse = async ({
   techStacks,
@@ -44,7 +44,7 @@ Return only the JSON array. Do not include any explanations, markdown, or extra 
       }
       return cleanedResponse;
     } catch (error) {
-      if (!isRetryableGeminiError(error) || attempt === maxRetries) {
+      if (!isRetryableAiError(error) || attempt === maxRetries) {
         throw error;
       }
       await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
